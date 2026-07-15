@@ -16,7 +16,7 @@ INDEX_NAME = "faiss_index"
 def init_rag():
     if "rag" not in st.session_state:
         st.session_state.rag = RAGSystem(groq_api_key=GROQ_API_KEY)
-        if os.path_exists(INDEX_NAME):
+        if os.path.exists(INDEX_NAME):
             try:
                 st.session_state.rag.load_index(INDEX_NAME)
                 st.session_state.index_loaded = True
