@@ -1,7 +1,7 @@
 [project]
 name = "document-qa-chatbot"
 version = "0.1.0"
-description = "Document Question Answering Chatbot"
+description = "Document Q&A Chatbot"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
@@ -15,6 +15,8 @@ dependencies = [
     "python-dotenv>=1.2.2",
     "sentence-transformers>=5.6.0",
     "streamlit>=1.59.2",
+    "torch>=2.13.0",
+    "torchvision>=0.28.0",
 ]
 
 [dependency-groups]
