@@ -1,7 +1,7 @@
 [project]
 name = "document-qa-chatbot"
 version = "0.1.0"
-description = "Document Question Answering Chatbot"
+description = "Document Q&A Chatbot"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
