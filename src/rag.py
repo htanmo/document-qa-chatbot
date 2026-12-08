@@ -1,33 +1,32 @@
-import os
 import logging
+import os
 from typing import Optional
 
 from langchain_community.document_loaders import PyMuPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
+from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
-
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
 class RAGSystem:
-    def __init__(self, groq_api_key: str, model_name: str = "llama-3.1-8b-instant"):
+    def __init__(self, model_name: str = "openai/gpt-oss-120b"):
         self.embeddings = HuggingFaceEmbeddings(
             model_name="sentence-transformers/all-MiniLM-L6-v2"
         )
 
         self.llm = ChatGroq(
-            groq_api_key=groq_api_key,
-            model_name=model_name,
+            model=model_name,
             temperature=0.0,
             max_retries=2,
         )
 
-        self.vectorstore: Optional[FAISS] = None
+        self.vectorstore: FAISS | None = None
         self.retriever = None
         self.prompt = ChatPromptTemplate.from_template("""
             You are an assistant for question-answering tasks.
@@ -88,7 +87,8 @@ class RAGSystem:
             {"context": self.retriever, "question": lambda x: x}
             | self.prompt
             | self.llm
+            | StrOutputParser()
         )
 
         response = rag_chain.invoke(question)
-        return response.content
+        return response

@@ -1,7 +1,9 @@
 import os
 import tempfile
-from dotenv import load_dotenv
+
 import streamlit as st
+from dotenv import load_dotenv
+
 from rag import RAGSystem
 
 load_dotenv()
@@ -15,7 +17,7 @@ INDEX_NAME = "faiss_index"
 
 def init_rag():
     if "rag" not in st.session_state:
-        st.session_state.rag = RAGSystem(groq_api_key=GROQ_API_KEY)
+        st.session_state.rag = RAGSystem()
         if os.path.exists(INDEX_NAME):
             try:
                 st.session_state.rag.load_index(INDEX_NAME)
@@ -38,22 +40,19 @@ def main():
     with st.sidebar:
         st.header("Upload & Ingest")
         uploaded_file = st.file_uploader("Choose a PDF file", type="pdf")
-        if uploaded_file is not None:
-            if st.button("Ingest PDF"):
-                with st.spinner("Processing..."):
-                    with tempfile.NamedTemporaryFile(
-                        delete=False, suffix=".pdf"
-                    ) as tmp:
-                        tmp.write(uploaded_file.read())
-                        tmp_path = tmp.name
-                    try:
-                        rag.ingest_document(tmp_path, INDEX_NAME)
-                        st.session_state.index_loaded = True
-                        st.success("PDF ingested successfully!")
-                    except Exception as e:
-                        st.error(f"Error: {e}")
-                    finally:
-                        os.unlink(tmp_path)
+        if uploaded_file is not None and st.button("Ingest PDF"):
+            with st.spinner("Processing..."):
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
+                    tmp.write(uploaded_file.read())
+                    tmp_path = tmp.name
+                try:
+                    rag.ingest_document(tmp_path, INDEX_NAME)
+                    st.session_state.index_loaded = True
+                    st.success("PDF ingested successfully!")
+                except Exception as e:
+                    st.error(f"Error: {e}")
+                finally:
+                    os.unlink(tmp_path)
         st.divider()
         st.caption("Status: " + ("Index ready" if index_loaded else "No index"))
 
